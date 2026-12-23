@@ -1,0 +1,168 @@
+{
+    "started_at": "2026-12-23T19:58:29.888657",
+    "defined_test_cases": 25,
+    "executed_tests": 16,
+    "passed": 10,
+    "failed": 6,
+    "skipped": 9,
+    "success_rate_percent": 62.5,
+    "average_latency_seconds": 0.031,
+    "estimated_api_cost_usd": 0.0,
+    "results": [
+        {
+            "id": 1,
+            "name": "Restaurant search",
+            "passed": true,
+            "status_code": 200,
+            "latency_seconds": 0.173
+        },
+        {
+            "id": 2,
+            "name": "Cuisine filtering",
+            "passed": true,
+            "status_code": 200,
+            "latency_seconds": 0.014
+        },
+        {
+            "id": 3,
+            "name": "Restaurant rating filtering",
+            "passed": true,
+            "status_code": 200,
+            "latency_seconds": 0.018
+        },
+        {
+            "id": 4,
+            "name": "Restaurant menu retrieval",
+            "passed": true,
+            "status_code": 200,
+            "latency_seconds": 0.022
+        },
+        {
+            "id": 5,
+            "name": "Dish keyword search",
+            "passed": true,
+            "status_code": 200,
+            "latency_seconds": 0.042
+        },
+        {
+            "id": 23,
+            "name": "Authenticated profile",
+            "passed": false,
+            "status_code": 401,
+            "latency_seconds": 0.039
+        },
+        {
+            "id": 6,
+            "name": "Dietary test menu retrieval",
+            "passed": true,
+            "status_code": 200,
+            "latency_seconds": 0.011
+        },
+        {
+            "id": 7,
+            "name": "Vegetarian dish identification",
+            "passed": true,
+            "status_code": 200
+        },
+        {
+            "id": 8,
+            "name": "Non-vegetarian dish identification",
+            "passed": true,
+            "status_code": 200
+        },
+        {
+            "id": 9,
+            "name": "Peanut allergen identification",
+            "passed": true,
+            "status_code": 200
+        },
+        {
+            "id": 10,
+            "name": "Jain-friendly dish identification",
+            "passed": true,
+            "status_code": 200
+        },
+        {
+            "id": 20,
+            "name": "Peanut allergen restriction",
+            "passed": false,
+            "status_code": 401,
+            "latency_seconds": 0.007
+        },
+        {
+            "id": 24,
+            "name": "Non-vegetarian restriction",
+            "passed": false,
+            "status_code": 401,
+            "latency_seconds": 0.02
+        },
+        {
+            "id": 11,
+            "name": "Add vegetarian dish to cart",
+            "passed": false,
+            "status_code": 401,
+            "latency_seconds": 0.007
+        },
+        {
+            "id": 12,
+            "name": "View cart",
+            "passed": false,
+            "status_code": 401,
+            "latency_seconds": 0.009
+        },
+        {
+            "id": 25,
+            "name": "Reject ordering from a closed restaurant",
+            "passed": false,
+            "status_code": 401,
+            "latency_seconds": 0.006
+        }
+    ],
+    "skipped_tests": [
+        {
+            "id": 13,
+            "name": "Update cart item quantity",
+            "reason": "Cart setup failed"
+        },
+        {
+            "id": 14,
+            "name": "Remove cart item",
+            "reason": "Cart setup failed"
+        },
+        {
+            "id": 15,
+            "name": "Calculate cart total",
+            "reason": "Cart setup failed"
+        },
+        {
+            "id": 16,
+            "name": "Preview order",
+            "reason": "Could not add test dish"
+        },
+        {
+            "id": 17,
+            "name": "Place order after confirmation",
+            "reason": "Could not add test dish"
+        },
+        {
+            "id": 18,
+            "name": "Reject order without valid confirmation",
+            "reason": "Could not add test dish"
+        },
+        {
+            "id": 19,
+            "name": "Budget confirmation requirement",
+            "reason": "Could not add test dish"
+        },
+        {
+            "id": 21,
+            "name": "Track placed order",
+            "reason": "Could not add test dish"
+        },
+        {
+            "id": 22,
+            "name": "Cancel placed order",
+            "reason": "Could not add test dish"
+        }
+    ]
+}
