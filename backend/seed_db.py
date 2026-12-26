@@ -1,7 +1,7 @@
 
-from database import SessionLocal
-from models import Restaurant, Dish
-from data_loader import restaurants, dishes
+from .database import SessionLocal
+from .models import Restaurant, Dish
+from .data_loader import restaurants, dishes
 
 
 def seed_database():

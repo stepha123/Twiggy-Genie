@@ -1,4 +1,4 @@
-
+import os
 from sqlalchemy.orm import Session
 from .database import SessionLocal
 from .models import (
@@ -86,24 +86,35 @@ class TwiggyTokenVerifier(TokenVerifier):
         except (JWTError, ValueError, TypeError):
             return None
 
-
 # =====================================
 # MCP SERVER
 # =====================================
 
+MCP_HOST = os.getenv("MCP_HOST", "127.0.0.1")
+MCP_PORT = int(os.getenv("PORT", "8001"))
+
+AUTH_ISSUER_URL = os.getenv(
+    "JWT_ISSUER",
+    "http://127.0.0.1:8000"
+)
+
+MCP_PUBLIC_URL = os.getenv(
+    "MCP_PUBLIC_URL",
+    f"http://127.0.0.1:{MCP_PORT}/mcp"
+)
+
 mcp = FastMCP(
     "Twiggy Genie MCP Server",
-    host="127.0.0.1",
-    port=8001,
+    host=MCP_HOST,
+    port=MCP_PORT,
     token_verifier=TwiggyTokenVerifier(),
     auth=AuthSettings(
-        issuer_url="http://127.0.0.1:8000",
-        resource_server_url="http://127.0.0.1:8001/mcp",
+        issuer_url=AUTH_ISSUER_URL,
+        resource_server_url=MCP_PUBLIC_URL,
         required_scopes=[],
         validate_token_resource=False
     )
 )
-
 
 # =====================================
 # TOOL 1: SERVER STATUS

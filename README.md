@@ -46,7 +46,6 @@ twiggy-genie/
 ├── agent/
 │   ├── gemini_client.py
 │   ├── genie_agent.py
-│   ├── genie_agent_backup.py
 │   └── mcp_client.py
 │
 ├── backend/

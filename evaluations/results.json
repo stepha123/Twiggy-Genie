@@ -1,12 +1,12 @@
 {
-    "started_at": "2026-12-26T14:58:25.732483",
+    "started_at": "2026-12-27T01:12:21.007542",
     "defined_test_cases": 25,
     "executed_tests": 29,
     "passed": 29,
     "failed": 0,
     "skipped": 0,
     "success_rate_percent": 100.0,
-    "average_latency_seconds": 0.028,
+    "average_latency_seconds": 0.035,
     "estimated_api_cost_usd": 0.0,
     "results": [
         {
@@ -14,49 +14,49 @@
             "name": "Restaurant search",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.027
+            "latency_seconds": 0.064
         },
         {
             "id": 2,
             "name": "Cuisine filtering",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.023
+            "latency_seconds": 0.035
         },
         {
             "id": 3,
             "name": "Restaurant rating filtering",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.034
+            "latency_seconds": 0.031
         },
         {
             "id": 4,
             "name": "Restaurant menu retrieval",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.034
+            "latency_seconds": 0.035
         },
         {
             "id": 5,
             "name": "Dish keyword search",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.026
+            "latency_seconds": 0.041
         },
         {
             "id": 23,
             "name": "Authenticated profile",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.006
+            "latency_seconds": 0.029
         },
         {
             "id": 6,
             "name": "Dietary test menu retrieval",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.013
+            "latency_seconds": 0.031
         },
         {
             "id": 7,
@@ -87,42 +87,42 @@
             "name": "Peanut allergen restriction",
             "passed": true,
             "status_code": 400,
-            "latency_seconds": 0.018
+            "latency_seconds": 0.038
         },
         {
             "id": 24,
             "name": "Non-vegetarian restriction",
             "passed": true,
             "status_code": 400,
-            "latency_seconds": 0.019
+            "latency_seconds": 0.023
         },
         {
             "id": 11,
             "name": "Add vegetarian dish to cart",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.078
+            "latency_seconds": 0.057
         },
         {
             "id": 12,
             "name": "View cart",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.013
+            "latency_seconds": 0.023
         },
         {
             "id": 13,
             "name": "Update cart item quantity",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.032
+            "latency_seconds": 0.026
         },
         {
             "id": 15,
             "name": "Calculate cart total",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.008
+            "latency_seconds": 0.023
         },
         {
             "id": 15,
@@ -135,7 +135,7 @@
             "name": "Remove cart item",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.036
+            "latency_seconds": 0.045
         },
         {
             "id": 14,
@@ -148,7 +148,7 @@
             "name": "Preview order",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.052
+            "latency_seconds": 0.05
         },
         {
             "id": 19,
@@ -167,14 +167,14 @@
             "name": "Place order after confirmation",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.04
+            "latency_seconds": 0.047
         },
         {
             "id": 21,
             "name": "Track placed order",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.01
+            "latency_seconds": 0.009
         },
         {
             "id": 21,
@@ -187,7 +187,7 @@
             "name": "Cancel placed order",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.029
+            "latency_seconds": 0.032
         },
         {
             "id": 22,
@@ -200,7 +200,7 @@
             "name": "Reject ordering from a closed restaurant",
             "passed": true,
             "status_code": 400,
-            "latency_seconds": 0.026
+            "latency_seconds": 0.018
         }
     ],
     "skipped_tests": []

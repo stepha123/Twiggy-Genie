@@ -15,15 +15,16 @@ from mcp.client.streamable_http import streamablehttp_client
 # ==================================================
 # ENVIRONMENT CONFIGURATION
 # ==================================================
-
-load_dotenv(override=True)
+load_dotenv()
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 TWIGGY_ACCESS_TOKEN = os.getenv("TWIGGY_ACCESS_TOKEN")
 
-MCP_URL = "http://127.0.0.1:8001/mcp"
+MCP_URL = os.getenv(
+    "MCP_URL",
+    "http://127.0.0.1:8001/mcp"
+)
 GEMINI_MODEL = "gemini-3.5-flash-lite"
-
 if not GEMINI_API_KEY:
     raise ValueError("GEMINI_API_KEY missing in .env")
 

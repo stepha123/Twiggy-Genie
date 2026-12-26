@@ -12,9 +12,18 @@ from .models import User
 
 
 # JWT configuration
-SECRET_KEY = "REDACTED_SECRET_ROTATED"
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY environment variable is required")
+
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
+JWT_ISSUER = os.getenv("JWT_ISSUER", "http://127.0.0.1:8000")
 
 
 # Password hashing
@@ -46,7 +55,7 @@ def create_access_token(data: dict):
 
     to_encode.update({
         "exp": expire,
-        "iss": "http://127.0.0.1:8000"
+        "iss": JWT_ISSUER
     })
 
     return jwt.encode(
