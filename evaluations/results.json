@@ -1,12 +1,12 @@
 {
-    "started_at": "2026-12-23T19:58:29.888657",
+    "started_at": "2026-12-26T14:58:25.732483",
     "defined_test_cases": 25,
-    "executed_tests": 16,
-    "passed": 10,
-    "failed": 6,
-    "skipped": 9,
-    "success_rate_percent": 62.5,
-    "average_latency_seconds": 0.031,
+    "executed_tests": 29,
+    "passed": 29,
+    "failed": 0,
+    "skipped": 0,
+    "success_rate_percent": 100.0,
+    "average_latency_seconds": 0.028,
     "estimated_api_cost_usd": 0.0,
     "results": [
         {
@@ -14,49 +14,49 @@
             "name": "Restaurant search",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.173
+            "latency_seconds": 0.027
         },
         {
             "id": 2,
             "name": "Cuisine filtering",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.014
+            "latency_seconds": 0.023
         },
         {
             "id": 3,
             "name": "Restaurant rating filtering",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.018
+            "latency_seconds": 0.034
         },
         {
             "id": 4,
             "name": "Restaurant menu retrieval",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.022
+            "latency_seconds": 0.034
         },
         {
             "id": 5,
             "name": "Dish keyword search",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.042
+            "latency_seconds": 0.026
         },
         {
             "id": 23,
             "name": "Authenticated profile",
-            "passed": false,
-            "status_code": 401,
-            "latency_seconds": 0.039
+            "passed": true,
+            "status_code": 200,
+            "latency_seconds": 0.006
         },
         {
             "id": 6,
             "name": "Dietary test menu retrieval",
             "passed": true,
             "status_code": 200,
-            "latency_seconds": 0.011
+            "latency_seconds": 0.013
         },
         {
             "id": 7,
@@ -85,84 +85,123 @@
         {
             "id": 20,
             "name": "Peanut allergen restriction",
-            "passed": false,
-            "status_code": 401,
-            "latency_seconds": 0.007
+            "passed": true,
+            "status_code": 400,
+            "latency_seconds": 0.018
         },
         {
             "id": 24,
             "name": "Non-vegetarian restriction",
-            "passed": false,
-            "status_code": 401,
-            "latency_seconds": 0.02
+            "passed": true,
+            "status_code": 400,
+            "latency_seconds": 0.019
         },
         {
             "id": 11,
             "name": "Add vegetarian dish to cart",
-            "passed": false,
-            "status_code": 401,
-            "latency_seconds": 0.007
+            "passed": true,
+            "status_code": 200,
+            "latency_seconds": 0.078
         },
         {
             "id": 12,
             "name": "View cart",
-            "passed": false,
-            "status_code": 401,
-            "latency_seconds": 0.009
+            "passed": true,
+            "status_code": 200,
+            "latency_seconds": 0.013
         },
-        {
-            "id": 25,
-            "name": "Reject ordering from a closed restaurant",
-            "passed": false,
-            "status_code": 401,
-            "latency_seconds": 0.006
-        }
-    ],
-    "skipped_tests": [
         {
             "id": 13,
             "name": "Update cart item quantity",
-            "reason": "Cart setup failed"
-        },
-        {
-            "id": 14,
-            "name": "Remove cart item",
-            "reason": "Cart setup failed"
+            "passed": true,
+            "status_code": 200,
+            "latency_seconds": 0.032
         },
         {
             "id": 15,
             "name": "Calculate cart total",
-            "reason": "Cart setup failed"
+            "passed": true,
+            "status_code": 200,
+            "latency_seconds": 0.008
+        },
+        {
+            "id": 15,
+            "name": "Cart total calculation validation",
+            "passed": true,
+            "status_code": 200
+        },
+        {
+            "id": 14,
+            "name": "Remove cart item",
+            "passed": true,
+            "status_code": 200,
+            "latency_seconds": 0.036
+        },
+        {
+            "id": 14,
+            "name": "Cart cleanup verification",
+            "passed": true,
+            "status_code": 200
         },
         {
             "id": 16,
             "name": "Preview order",
-            "reason": "Could not add test dish"
-        },
-        {
-            "id": 17,
-            "name": "Place order after confirmation",
-            "reason": "Could not add test dish"
-        },
-        {
-            "id": 18,
-            "name": "Reject order without valid confirmation",
-            "reason": "Could not add test dish"
+            "passed": true,
+            "status_code": 200,
+            "latency_seconds": 0.052
         },
         {
             "id": 19,
             "name": "Budget confirmation requirement",
-            "reason": "Could not add test dish"
+            "passed": true,
+            "status_code": 200
+        },
+        {
+            "id": 18,
+            "name": "Reject order without valid confirmation",
+            "passed": true,
+            "status_code": 400
+        },
+        {
+            "id": 17,
+            "name": "Place order after confirmation",
+            "passed": true,
+            "status_code": 200,
+            "latency_seconds": 0.04
         },
         {
             "id": 21,
             "name": "Track placed order",
-            "reason": "Could not add test dish"
+            "passed": true,
+            "status_code": 200,
+            "latency_seconds": 0.01
+        },
+        {
+            "id": 21,
+            "name": "Validate order tracking details",
+            "passed": true,
+            "status_code": 200
         },
         {
             "id": 22,
             "name": "Cancel placed order",
-            "reason": "Could not add test dish"
+            "passed": true,
+            "status_code": 200,
+            "latency_seconds": 0.029
+        },
+        {
+            "id": 22,
+            "name": "Validate order cancellation",
+            "passed": true,
+            "status_code": 200
+        },
+        {
+            "id": 25,
+            "name": "Reject ordering from a closed restaurant",
+            "passed": true,
+            "status_code": 400,
+            "latency_seconds": 0.026
         }
-    ]
+    ],
+    "skipped_tests": []
 }

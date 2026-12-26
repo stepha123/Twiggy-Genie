@@ -1,10 +1,10 @@
-
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
 from datetime import datetime, timedelta
 from uuid import uuid4
+from fastapi.middleware.cors import CORSMiddleware
 
 from .database import get_db
 from .models import (
@@ -15,8 +15,11 @@ from .auth import (
     hash_password,
     verify_password,
     create_access_token,
-    get_current_user
+    get_current_user,
+    oauth2_scheme,
 )
+
+from agent.web_chat import chat_with_genie
 
 
 # =====================================
@@ -27,6 +30,16 @@ app = FastAPI(
     title="Twiggy Genie Commerce API",
     description="Backend API for the Twiggy Genie food ordering application",
     version="1.0.0"
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
@@ -43,6 +56,12 @@ class SignupRequest(BaseModel):
     address: str | None = None
     budget: float = 500
 
+class EvalTokenRequest(BaseModel):
+    diet: str
+    allergens: list[str] = Field(default_factory=list)
+    city: str
+    budget: float = 500
+
 
 class AddToCartRequest(BaseModel):
     dish_id: str
@@ -56,8 +75,60 @@ class UpdateCartRequest(BaseModel):
 class PlaceOrderRequest(BaseModel):
     confirmation_id: str
     budget_confirmed: bool = False
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=4000)
+    chat_id: str = Field(min_length=1, max_length=100)
 
+# =====================================
+# EVALUATION TOKEN ENDPOINT
+# =====================================
 
+@app.post("/api/eval/token")
+def create_eval_token(
+    data: EvalTokenRequest,
+    db: Session = Depends(get_db)
+):
+    allowed_diets = ["veg", "jain", "eggetarian", "nonveg"]
+
+    if data.diet not in allowed_diets:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid diet preference"
+        )
+
+    if data.budget <= 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Budget must be greater than zero"
+        )
+
+    if not data.city.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="City is required"
+        )
+
+    new_user = User(
+        email=None,
+        password_hash=None,
+        city=data.city.strip(),
+        diet=data.diet,
+        allergens=data.allergens,
+        budget=data.budget,
+        address=None
+    )
+
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+
+    token = create_access_token({
+        "sub": str(new_user.id)
+    })
+
+    return {
+        "token": token
+    }
 # =====================================
 # 1. USER SIGNUP
 # =====================================
@@ -470,6 +541,7 @@ def view_cart(
             total_amount += item_total
 
             cart_items.append({
+                "item_id": item.id,
                 "dish_id": dish.id,
                 "dish_name": dish.name,
                 "price": dish.price,
@@ -934,3 +1006,21 @@ def simulate_order(
         "status": order.status,
         "message": f"Order status updated to {order.status}."
     }
+# =====================================
+# GENIE WEBSITE CHAT
+# =====================================
+
+@app.post("/chat")
+async def genie_chat(
+    data: ChatRequest,
+    token: str = Depends(oauth2_scheme),
+    current_user: User = Depends(get_current_user)
+):
+    result = await chat_with_genie(
+        user_id=current_user.id,
+        access_token=token,
+        chat_id=data.chat_id,
+        message=data.message
+    )
+
+    return result

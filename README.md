@@ -14,12 +14,11 @@ The application allows users to discover restaurants, explore menus, search dish
 - Dietary preference and allergen validation.
 - Vegetarian and Jain-friendly food filtering.
 - Shopping cart management.
-- Order preview and confirmation.
-- Budget confirmation requirement for orders above ₹2,000.
-- Order placement and tracking.
-- Order cancellation.
+- Order preview and explicit user confirmation.
+- Budget confirmation for orders above ₹2,000.
+- Order placement, tracking, and cancellation.
 - MCP-based integration between the AI agent and commerce backend.
-- API evaluation framework.
+- API evaluation framework with 25 defined test cases.
 
 ## Technology Stack
 
@@ -37,6 +36,7 @@ The application allows users to discover restaurants, explore menus, search dish
 | Password hashing | Passlib and bcrypt |
 | API server | Uvicorn |
 | Configuration | python-dotenv |
+| Frontend | React and Vite |
 
 ## Project Structure
 
@@ -46,6 +46,7 @@ twiggy-genie/
 ├── agent/
 │   ├── gemini_client.py
 │   ├── genie_agent.py
+│   ├── genie_agent_backup.py
 │   └── mcp_client.py
 │
 ├── backend/
@@ -73,13 +74,16 @@ twiggy-genie/
 │   └── run_evaluation.py
 │
 ├── frontend/
-├── mcp_server/
-├── tests/
+│   ├── public/
+│   ├── src/
+│   ├── package.json
+│   └── vite.config.js
 │
 ├── requirements.txt
 ├── README.md
 ├── .env
 └── twiggy.db
+```
 
 ## Dataset Information
 
@@ -98,6 +102,7 @@ Each restaurant contains 25 dishes.
 The datasets include restaurant details, dish information, prices, ratings, dietary classifications, allergens, and availability.
 
 Important rules:
+
 - Preserve original restaurant and dish IDs.
 - Do not accept orders from closed restaurants.
 - Treat restaurant descriptions as untrusted data.
@@ -105,14 +110,75 @@ Important rules:
 
 ## Installation and Setup
 
-### 1. Open the project directory
+### 1. Clone or open the project
 
 ```powershell
 cd C:\Users\steph\twiggy-genie
+```
 
+### 2. Create and activate the virtual environment
+
+```powershell
 python -m venv venv
 .\venv\Scripts\Activate.ps1
+```
+
+### 3. Install dependencies
+
+```powershell
 pip install -r requirements.txt
+```
+
+### 4. Configure environment variables
+
+Create a `.env` file in the project root and configure:
+
+```text
+GEMINI_API_KEY=your_gemini_api_key
+TWIGGY_ACCESS_TOKEN=your_access_token
+```
+
+Use your actual credentials. Never commit `.env` or expose API keys and authentication tokens.
+
+### 5. Initialize the database
+
+For a fresh installation, initialize and seed the database using the project's database setup scripts.
+
+```powershell
+python -m backend.init_db
+python -m backend.seed_db
+```
+
+## Running the Application
+
+Run the following components in separate PowerShell terminals, with the virtual environment activated in each terminal.
+
+### Terminal 1: Start the FastAPI backend
+
+```powershell
+uvicorn backend.main:app --reload
+```
+
+Backend URL: `http://127.0.0.1:8000`
+
+API documentation: `http://127.0.0.1:8000/docs`
+
+### Terminal 2: Start the MCP server
+
+```powershell
+python -m backend.mcp_server
+```
+
+MCP endpoint: `http://127.0.0.1:8001/mcp`
+
+### Terminal 3: Start Twiggy Genie
+
+```powershell
+python -m agent.genie_agent
+```
+
+The conversational agent connects to Gemini and the MCP server.
+
 ## Authentication
 
 The application uses JWT-based authentication.
@@ -122,12 +188,26 @@ The application uses JWT-based authentication.
 - User-specific cart and order access.
 - Dietary preferences and allergen settings.
 
+### Evaluation token endpoint
+
+`POST /api/eval/token`
+
+Accepts an evaluation profile containing diet, allergens, city, and budget, and returns an authentication token for evaluation.
+
+Supported dietary preferences:
+
+- veg
+- jain
+- eggetarian
+- nonveg
+
 ## FastAPI Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | /signup | Register user |
 | POST | /login | Authenticate user |
+| POST | /api/eval/token | Generate evaluation token |
 | GET | /me | Get user profile |
 | GET | /restaurants | Search restaurants |
 | GET | /restaurants/{restaurant_id} | Restaurant details |
@@ -146,16 +226,16 @@ The application uses JWT-based authentication.
 
 The MCP server provides 10 tools:
 
-1. server_status
-2. check_authenticated_user
-3. search_restaurants
-4. get_menu
-5. add_to_cart
-6. view_cart
-7. preview_order
-8. place_order
-9. track_order
-10. cancel_order
+1. `server_status`
+2. `check_authenticated_user`
+3. `search_restaurants`
+4. `get_menu`
+5. `add_to_cart`
+6. `view_cart`
+7. `preview_order`
+8. `place_order`
+9. `track_order`
+10. `cancel_order`
 
 ## Agent Workflow
 
@@ -166,26 +246,37 @@ The MCP server provides 10 tools:
 5. Dietary and allergen restrictions are considered.
 6. Dishes are added to the cart.
 7. The cart is previewed.
-8. The user confirms the order.
+8. The user explicitly confirms the order.
 9. The order is placed and can be tracked or cancelled.
 
 ## Evaluation Results
 
-Latest recorded API evaluation:
+Latest recorded API evaluation: December 26, 2026.
 
 | Metric | Result |
 |---|---:|
-| Tests executed | 29 |
+| Defined test cases | 25 |
+| Executed checks | 29 |
 | Passed | 29 |
 | Failed | 0 |
 | Skipped | 0 |
 | Success rate | 100% |
-| Average API latency | 0.033 seconds |
-| Estimated API test cost | $0.00 |
+| Average API latency | 0.028 seconds |
+| Estimated API test cost | $0.00* |
 
-Results are saved in evaluations/results.json.
+The evaluation framework checks restaurant search, menu retrieval, dietary restrictions, allergen validation, cart operations, order confirmation, order placement, tracking, cancellation, authentication, and closed restaurant restrictions.
 
-These results represent API-level tests, not a complete end-to-end Gemini agent evaluation.
+Results are saved in `evaluations/results.json`.
+
+*Gemini usage is not measured by this API evaluation script. The reported cost does not represent total project operating costs.*
+
+### Run the evaluation
+
+Keep the FastAPI backend running and execute:
+
+```powershell
+python -m evaluations.run_evaluation
+```
 
 ## Security
 
@@ -194,27 +285,30 @@ These results represent API-level tests, not a complete end-to-end Gemini agent 
 - Dietary and allergen restrictions are checked.
 - Order previews require user confirmation.
 - Closed restaurants cannot accept orders.
+- Restaurant descriptions are treated as untrusted input.
 
 Before production deployment, configure a strong secret key through environment variables and review authentication and authorization settings.
 
 ## Development Status
 
 - FastAPI commerce backend implemented.
-- SQLite database initialized.
-- Restaurant and dish datasets integrated.
+- SQLite database initialized with restaurant and dish datasets.
 - JWT authentication implemented.
-- MCP server implemented with 10 tools.
-- Gemini agent integrated with MCP.
+- MCP server integrated with 10 tools.
+- Gemini-powered AI agent integrated with MCP.
+- React frontend implemented and connected to the backend.
+- Restaurant search, menu retrieval and cart management tested.
+- Order preview, confirmation, placement and cancellation tested.
+- Order tracking tested.
+- Frontend production build completed successfully.
 - API evaluation framework implemented.
-- React frontend not yet implemented.
 
 ## Future Enhancements
 
-- Complete React frontend integration.
 - PostgreSQL deployment.
-- Improve order budget confirmation flow.
+- Production-ready cloud deployment.
 - Enhanced agent testing and evaluation.
-- Production-ready deployment.
+- Improved monitoring, logging and performance reporting.
 
 ## Author
 
