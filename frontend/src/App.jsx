@@ -45,6 +45,9 @@ function App() {
   const [orderPreview, setOrderPreview] = useState(null)
   const [budgetConfirmed, setBudgetConfirmed] = useState(false)
   const [placedOrder, setPlacedOrder] = useState(null)
+  const [trackingInfo, setTrackingInfo] = useState(null)
+  const [trackingLoading, setTrackingLoading] = useState(false)
+  const [trackingError, setTrackingError] = useState('')
 
   const [authOpen, setAuthOpen] = useState(false)
   const [authMode, setAuthMode] = useState('login')
@@ -616,7 +619,40 @@ function App() {
       setCheckoutLoading(false)
     }
   }
+  
+  async function trackPlacedOrder() {
+  if (!placedOrder?.order_id || !token) {
+    setTrackingError('Please log in to track your order.')
+    return
+  }
 
+  setTrackingLoading(true)
+  setTrackingError('')
+  setTrackingInfo(null)
+
+  try {
+    const response = await fetch(
+      `${API}/orders/${placedOrder.order_id}/track`,
+      {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    )
+
+    if (!response.ok) {
+      throw new Error(await getError(response))
+    }
+
+    const data = await response.json()
+    setTrackingInfo(data)
+  } catch (err) {
+    setTrackingError(err.message)
+  } finally {
+    setTrackingLoading(false)
+  }
+}
 
 
   function closeAuth() {
@@ -1096,6 +1132,27 @@ function App() {
                 <p>
                   Total: ₹{Number(placedOrder.total_amount).toFixed(2)}
                 </p>
+                <button
+                  className="primary-button"
+                  onClick={trackPlacedOrder}
+                  disabled={trackingLoading}
+                >
+                  {trackingLoading ? 'Checking order...' : 'Track Order'}
+                </button>
+                  {trackingError && (
+  <p className="error-message">{trackingError}</p>
+)}
+
+{trackingInfo && (
+  <div className="status-message">
+    <h3>Order Tracking</h3>
+    <p>Order ID: #{trackingInfo.order_id}</p>
+    <p>Status: {trackingInfo.status}</p>
+    <p>
+      Total: ₹{Number(trackingInfo.total_amount).toFixed(2)}
+    </p>
+  </div>
+)}
                 <button
                   className="secondary-button"
                   onClick={() => setPlacedOrder(null)}
