@@ -13,6 +13,7 @@ from .models import (
 )
 from datetime import datetime, timedelta
 from uuid import uuid4
+from math import radians, sin, cos, asin, sqrt, ceil
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.auth.provider import AccessToken, TokenVerifier
@@ -24,6 +25,52 @@ from .auth import SECRET_KEY, ALGORITHM
 
 
 # =====================================
+
+
+def calculate_delivery_eta(
+    customer_lat,
+    customer_lng,
+    restaurant_lat,
+    restaurant_lng,
+    prep_minutes
+):
+    """Estimate delivery time using Haversine distance."""
+
+    if any(value is None for value in (
+        customer_lat, customer_lng,
+        restaurant_lat, restaurant_lng
+    )):
+        return None
+
+    earth_radius_km = 6371.0
+
+    lat1 = radians(customer_lat)
+    lat2 = radians(restaurant_lat)
+    delta_lat = radians(restaurant_lat - customer_lat)
+    delta_lng = radians(restaurant_lng - customer_lng)
+
+    haversine = (
+        sin(delta_lat / 2) ** 2
+        + cos(lat1) * cos(lat2) * sin(delta_lng / 2) ** 2
+    )
+
+    distance_km = 2 * earth_radius_km * asin(sqrt(haversine))
+    road_distance_km = distance_km * 1.3
+    travel_minutes = ceil((road_distance_km / 20.0) * 60)
+
+    preparation_minutes = max(0, prep_minutes or 0)
+    total_minutes = preparation_minutes + travel_minutes
+
+    return {
+        "distance_km": round(distance_km, 2),
+        "estimated_road_distance_km": round(road_distance_km, 2),
+        "preparation_minutes": preparation_minutes,
+        "travel_minutes": travel_minutes,
+        "total_eta_minutes": total_minutes,
+        "method": "Estimated using 1.3 road-distance factor and 20 km/h average speed"
+    }
+
+
 # ALLERGEN NORMALIZATION
 # =====================================
 
@@ -573,6 +620,7 @@ def preview_order(budget_confirmed: bool = False) -> dict:
         total_amount = 0
         cart_snapshot = []
         items = []
+        restaurant_etas = {}
 
         for cart_item in cart.items:
 
@@ -593,6 +641,28 @@ def preview_order(budget_confirmed: bool = False) -> dict:
                 return {
                     "error": f"Restaurant for {dish.name} is closed"
                 }
+
+            eta = calculate_delivery_eta(
+                user.latitude,
+                user.longitude,
+                restaurant.lat,
+                restaurant.lng,
+                dish.prep_minutes
+            )
+
+            if eta is not None:
+                restaurant_id = restaurant.id
+
+                if (
+                    restaurant_id not in restaurant_etas
+                    or eta["total_eta_minutes"]
+                    > restaurant_etas[restaurant_id]["total_eta_minutes"]
+                ):
+                    restaurant_etas[restaurant_id] = {
+                        **eta,
+                        "restaurant_id": restaurant.id,
+                        "restaurant_name": restaurant.name
+                    }
 
             # Dietary validation
             diet = (user.diet or "veg").lower()
@@ -636,8 +706,19 @@ def preview_order(budget_confirmed: bool = False) -> dict:
                 "restaurant": restaurant.name,
                 "quantity": cart_item.quantity,
                 "unit_price": dish.price,
-                "subtotal": subtotal
+                "subtotal": subtotal,
+                "estimated_eta_minutes": (
+                    eta["total_eta_minutes"] if eta else None
+                )
             })
+
+        overall_eta = (
+            max(
+                restaurant_etas.values(),
+                key=lambda value: value["total_eta_minutes"]
+            )
+            if restaurant_etas else None
+        )
 
         # Budget confirmation
         if total_amount > 2000 and not budget_confirmed:
@@ -645,7 +726,10 @@ def preview_order(budget_confirmed: bool = False) -> dict:
                 "requires_budget_confirmation": True,
                 "message": "Your order exceeds ₹2,000. Do you want to continue?",
                 "total_amount": round(total_amount, 2),
-                "items": items
+                "items": items,
+                "delivery_eta": overall_eta,
+                "restaurant_eta_breakdown": list(restaurant_etas.values()),
+                "eta_available": overall_eta is not None
             }
 
         confirmation_id = str(uuid4())
@@ -669,6 +753,9 @@ def preview_order(budget_confirmed: bool = False) -> dict:
             "expires_at": expires_at.isoformat(),
             "total_amount": round(total_amount, 2),
             "items": items,
+            "delivery_eta": overall_eta,
+            "restaurant_eta_breakdown": list(restaurant_etas.values()),
+            "eta_available": overall_eta is not None,
             "message": "Order preview created. Confirm before placing your order."
         }
 

@@ -3,6 +3,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
 from datetime import datetime, timedelta
+from math import radians, sin, cos, asin, sqrt, ceil
 from uuid import uuid4
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -20,6 +21,43 @@ from .auth import (
 )
 
 from agent.web_chat import chat_with_genie
+
+
+def calculate_delivery_eta(customer_lat, customer_lng, restaurant_lat,
+                           restaurant_lng, prep_minutes):
+    """Estimate delivery time using Haversine distance and travel assumptions."""
+    if any(value is None for value in (
+        customer_lat, customer_lng, restaurant_lat, restaurant_lng
+    )):
+        return None
+
+    earth_radius_km = 6371.0
+
+    lat1 = radians(customer_lat)
+    lat2 = radians(restaurant_lat)
+    delta_lat = radians(restaurant_lat - customer_lat)
+    delta_lng = radians(restaurant_lng - customer_lng)
+
+    haversine = (
+        sin(delta_lat / 2) ** 2
+        + cos(lat1) * cos(lat2) * sin(delta_lng / 2) ** 2
+    )
+
+    distance_km = 2 * earth_radius_km * asin(sqrt(haversine))
+    road_distance_km = distance_km * 1.3
+    travel_minutes = ceil((road_distance_km / 20.0) * 60)
+
+    preparation_minutes = max(0, prep_minutes or 0)
+    total_minutes = preparation_minutes + travel_minutes
+
+    return {
+        "distance_km": round(distance_km, 2),
+        "estimated_road_distance_km": round(road_distance_km, 2),
+        "preparation_minutes": preparation_minutes,
+        "travel_minutes": travel_minutes,
+        "total_eta_minutes": total_minutes,
+        "method": "Estimated using 1.3 road-distance factor and 20 km/h average speed"
+    }
 
 
 # =====================================
@@ -55,12 +93,16 @@ class SignupRequest(BaseModel):
     allergens: list[str] = Field(default_factory=list)
     address: str | None = None
     budget: float = 500
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
 
 class EvalTokenRequest(BaseModel):
     diet: str
     allergens: list[str] = Field(default_factory=list)
     city: str
     budget: float = 500
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
 
 
 class AddToCartRequest(BaseModel):
@@ -115,7 +157,9 @@ def create_eval_token(
         diet=data.diet,
         allergens=data.allergens,
         budget=data.budget,
-        address=None
+        address=None,
+        latitude=data.latitude,
+        longitude=data.longitude
     )
 
     db.add(new_user)
@@ -161,7 +205,9 @@ def signup(data: SignupRequest, db: Session = Depends(get_db)):
         diet=data.diet,
         allergens=data.allergens,
         address=data.address,
-        budget=data.budget
+        budget=data.budget,
+        latitude=data.latitude,
+        longitude=data.longitude
     )
 
     db.add(new_user)
@@ -636,6 +682,7 @@ def preview_order(
 
     total_amount = 0
     order_items = []
+    restaurant_etas = {}
 
     for item in cart.items:
 
@@ -667,13 +714,45 @@ def preview_order(
         item_total = dish.price * item.quantity
         total_amount += item_total
 
+        eta = calculate_delivery_eta(
+            current_user.latitude,
+            current_user.longitude,
+            restaurant.lat,
+            restaurant.lng,
+            dish.prep_minutes
+        )
+
+        if eta is not None:
+            restaurant_id = restaurant.id
+            if (
+                restaurant_id not in restaurant_etas
+                or eta["total_eta_minutes"]
+                > restaurant_etas[restaurant_id]["total_eta_minutes"]
+            ):
+                restaurant_etas[restaurant_id] = {
+                    **eta,
+                    "restaurant_id": restaurant.id,
+                    "restaurant_name": restaurant.name
+                }
+
         order_items.append({
             "dish_id": dish.id,
             "dish_name": dish.name,
             "quantity": item.quantity,
             "price": dish.price,
-            "item_total": round(item_total, 2)
+            "item_total": round(item_total, 2),
+            "estimated_eta_minutes": (
+                eta["total_eta_minutes"] if eta else None
+            )
         })
+
+    overall_eta = (
+        max(
+            restaurant_etas.values(),
+            key=lambda value: value["total_eta_minutes"]
+        )
+        if restaurant_etas else None
+    )
 
     confirmation_id = str(uuid4())
     expires_at = datetime.utcnow() + timedelta(minutes=10)
@@ -703,6 +782,9 @@ def preview_order(
         "items": order_items,
         "total_amount": round(total_amount, 2),
         "currency": "INR",
+        "delivery_eta": overall_eta,
+        "restaurant_eta_breakdown": list(restaurant_etas.values()),
+        "eta_available": overall_eta is not None,
         "requires_budget_confirmation": total_amount > 2000,
         "expires_at": expires_at.isoformat(),
         "next_step": "Review the order and explicitly confirm before placing it."

@@ -22,6 +22,8 @@ class User(Base):
     allergens = Column(JSON, default=list)
     city = Column(String, nullable=False)
     budget = Column(Float, default=500)
+    latitude = Column(Float, nullable=True)
+    longitude = Column(Float, nullable=True)
 
     carts = relationship("Cart", back_populates="user")
     orders = relationship("Order", back_populates="user")
